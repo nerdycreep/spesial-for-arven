@@ -187,6 +187,8 @@ body:has(#kue.on) #lagu{opacity:1;pointer-events:auto;transition-delay:.6s}
 .jdl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 6px 3px;color:#ffd9e2;font:700 1.05rem/1.2 Gaegu,cursive}
 .jdl a{color:#ffc2cf;font-size:.85rem;opacity:.8;text-decoration:none;white-space:nowrap}
 #lagu iframe{display:block;border:0;border-radius:12px;background:#0004}
+#isi{width:min(94vw,560px);max-height:calc(100vh - 128px);max-height:calc(100dvh - 128px);padding:20px 18px;line-height:1.45}
+#isi h2{font-size:1.4em}
 </style></head><body>
 <h1>For You, Arvenus.</h1>
 <p id="tip">Tap all of them, including the teddy ♥</p>
@@ -246,6 +248,8 @@ $('kue').onclick=()=>{const k=$('kue');
 $('bunga').onclick=()=>{buka($('bunga'));$('kartu').classList.add('on');};
 const foto=ISI.foto;
 let ke=0;
+// Muat semua foto dari awal supaya gantinya langsung
+const simpanan=foto.map(u=>{const i=new Image();i.src=u;return i;});
 function tampil(n){ke=n;$('pc').src=foto[n];$('pc').alt='photo'+(n+1);$('urut').textContent=(n+1)+' / '+foto.length+' · tap buat gacha';}
 let sibuk=false;
 const kartuFoto=$('foto');
@@ -255,17 +259,22 @@ function percik(){for(let n=0;n<24;n++){const s=document.createElement('span');s
  s.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) scale(1.2)`,opacity:0}],{duration:800,easing:'ease-out'}).onfinish=()=>s.remove();}}
 kartuFoto.onclick=()=>{
  if(sibuk)return;sibuk=true;
+ tampil((ke+1)%foto.length);
  const goyang=[0,-7,7,-9,9,-6,0].map(d=>({transform:`rotate(${d}deg)`}));
  kartuFoto.animate(goyang,{duration:500}).onfinish=()=>{
   kartuFoto.animate([{transform:'perspective(800px) rotateY(0) scale(1)'},{transform:'perspective(800px) rotateY(450deg) scale(.85)'}],{duration:450,easing:'ease-in'}).onfinish=()=>{
-   tampil((ke+1)%foto.length);percik();
+   percik();
    $('kilat').animate([{opacity:.85},{opacity:0}],400);
    kartuFoto.animate([{transform:'perspective(800px) rotateY(-90deg) scale(.85)'},{transform:'perspective(800px) rotateY(0) scale(1)'}],{duration:550,easing:'cubic-bezier(.34,1.56,.64,1)'}).onfinish=()=>sibuk=false;
   };
  };
 };
 $('kamera').onclick=()=>{tampil(0);$('kilat').animate([{opacity:.95},{opacity:0}],450);buka($('foto'));};
-$('surat').onclick=()=>{buka($('isi'));};
+// Kecilkan huruf surat sampai muat tanpa scroll
+function pasSurat(){const c=$('isi');let f=17;c.style.fontSize=f+'px';
+ while(f>9&&c.scrollHeight>c.clientHeight){f-=.5;c.style.fontSize=f+'px';}}
+addEventListener('resize',pasSurat);
+$('surat').onclick=()=>{pasSurat();buka($('isi'));};
 for(let n=0;n<14;n++){const h=document.createElement('span');h.className='h';h.textContent='\u2665';
  h.style.cssText=`left:${Math.random()*100}%;font-size:${12+Math.random()*20}px;animation-duration:${9+Math.random()*9}s;animation-delay:-${Math.random()*15}s`;body.appendChild(h);}
 function konfeti(){for(let n=0;n<150;n++){const c=document.createElement('span');c.className='k';
